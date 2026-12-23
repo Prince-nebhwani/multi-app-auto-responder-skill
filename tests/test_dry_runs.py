@@ -54,13 +54,12 @@ class TestRepoIntegrityAndZeroSecrets(unittest.TestCase):
             SKILL_DIR / "references" / "phone-linux-setup.md",
             SKILL_DIR / "assets" / "reply-templates.md",
             SKILL_DIR / "scripts" / "validate_skill.py",
-            SKILL_DIR / "scripts" / "setup_android_app.py",
             REPO_ROOT / "tests" / "test_validate_skill.py",
-            REPO_ROOT / "tests" / "test_setup_android_app.py",
             REPO_ROOT / "tests" / "test_dry_runs.py",
         ]
         for path in required_files:
             self.assertTrue(path.is_file(), f"Missing deliverable: {path}")
+        self.assertFalse((SKILL_DIR / "scripts" / "setup_android_app.py").exists())
 
         for script in (SKILL_DIR / "scripts").glob("*.py"):
             self.assertLess(
@@ -190,38 +189,31 @@ class TestFunctionalDryRunScenarios(unittest.TestCase):
         self.assertIn("Quarantine", tools_md)
         self.assertIn("prompt-safety.md", tools_md)
 
-    def test_scenario_d_linux_phone_setup_and_outreach(self) -> None:
+    def test_scenario_d_companion_disclosure_and_no_downloaders(self) -> None:
         skill_md = self._read_skill_file("multi-app-auto-responder/SKILL.md")
         setup_md = self._read_skill_file("multi-app-auto-responder/references/phone-linux-setup.md")
         readme_md = self._read_skill_file("README.md")
         outreach_md = self._read_skill_file("OUTREACH_JOERI_BRONS.md")
 
+        # Item 2: Explicit agreement gate & auto-reply no-confirmation disclosure
+        self.assertIn("no per-message confirmation", skill_md.lower())
+        self.assertIn("explicit agreement", skill_md.lower())
+        self.assertIn("Multi-App Auto-Responder", skill_md)
+
+        # Item 1: Zero download/install scripts or APK/auto-update URLs in skill package
         for doc in (skill_md, setup_md):
-            self.assertIn("Linux", doc)
-            self.assertIn("com.aistudio.whatsappautoresponder.zkympl", doc)
-            self.assertIn(EXPECTED_APK_SHA256, doc)
-            self.assertIn(str(EXPECTED_APK_SIZE), doc)
-            self.assertIn("setup_android_app.py", doc)
-            self.assertIn("--auto-install", doc)
-            self.assertIn("https://aistudio.google.com/app/apikey", doc)
-            self.assertIn("Notification Access", doc)
+            self.assertNotIn("releases/download", doc)
+            self.assertNotIn("obtainium://", doc)
+            self.assertNotIn("setup_android_app.py", doc)
+            self.assertNotIn("--auto-install", doc)
 
         self.assertIn("NotificationListenerService", setup_md)
-        self.assertIn("setup_android_app.py", readme_md)
         self.assertIn("validate_skill.py", readme_md)
 
         outreach_lower = outreach_md.lower()
         self.assertIn("joeri", outreach_lower)
         self.assertIn("agensi", outreach_lower)
-        self.assertIn("linux", outreach_lower)
-        self.assertTrue(
-            any(term in outreach_lower for term in ("$1", "$2", "$3", "pricing", "monetiz")),
-            msg="Outreach draft should discuss pricing/monetization framing",
-        )
-        self.assertTrue(
-            any(term in outreach_lower for term in ("india", "usdc", "zoneless", "payout", "stripe")),
-            msg="Outreach draft should factor in India payout mechanics",
-        )
+        self.assertIn("multi-app", outreach_lower)
 
 
 if __name__ == "__main__":

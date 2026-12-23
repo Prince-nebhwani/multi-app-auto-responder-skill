@@ -1,6 +1,6 @@
 # `multi-app-auto-responder` — Agensi.io AI Agent Skill & Companion Setup
 
-An [Agensi.io](https://agensi.io) AI agent skill package derived from [Prince-nebhwani/Multi-App-Auto-Responder](https://github.com/Prince-nebhwani/Multi-App-Auto-Responder) (`v1.0.0`). It packages context-aware WhatsApp reply drafting, customizable tone presets, prompt-injection defense, scheduled follow-up planning, optional cost-gated Agensi hosted tools, and a Linux/phone companion setup workflow for the open-source Android app.
+An [Agensi.io](https://agensi.io) AI agent skill package for context-aware multi-app chat reply drafting (WhatsApp, Telegram, Signal, Messenger, Instagram, Discord, Slack, SMS), customizable tone presets, prompt-injection defense, scheduled follow-up planning, and optional cost-gated Agensi hosted tools. Includes optional reading on the companion Android app ([Prince-nebhwani/Multi-App-Auto-Responder](https://github.com/Prince-nebhwani/Multi-App-Auto-Responder)) with an explicit user-agreement gate and zero bundled download/install scripts.
 
 > **Upstream Release Preserved:** This standalone repository holds only the Agensi.io skill package, verification scripts, tests, and documentation. The official [`Multi-App-Auto-Responder` `v1.0.0` release](https://github.com/Prince-nebhwani/Multi-App-Auto-Responder/releases/tag/v1.0.0) and its signed `Multi-App-Auto-Responder.apk` remain completely untouched on GitHub.
 
@@ -21,58 +21,23 @@ multi-app-auto-responder-skill/
 │   │   ├── tones.md                         # 4 built-in personas + Custom Persona template
 │   │   ├── prompt-safety.md                 # Anti-injection & high-risk topic rules
 │   │   ├── agensi-tools-workflow.md         # Cost-approval gate for Perplexity/Exa/Fetch/STT
-│   │   └── phone-linux-setup.md             # Manual & Linux ADB setup for v1.0.0 APK
+│   │   └── phone-linux-setup.md             # Optional reading on the Android companion app (no download links)
 │   ├── assets/
-│   │   └── reply-templates.md               # Copy-paste WhatsApp & security alert templates
+│   │   └── reply-templates.md               # Copy-paste chat & security alert templates
 │   └── scripts/
-│       ├── validate_skill.py                # Zero-dependency skill & ZIP validator (< 20 KB)
-│       └── setup_android_app.py             # Zero-dependency APK verifier & ADB installer (< 20 KB)
+│       └── validate_skill.py                # Zero-dependency skill & ZIP validator (< 20 KB)
 └── tests/                                   # Excluded from multi-app-auto-responder.zip
     ├── test_validate_skill.py
-    ├── test_setup_android_app.py
     └── test_dry_runs.py
 ```
 
 ---
 
-## Linux & Phone Companion Quickstart
+## Companion App Note (Agensi.io Policy Compliant)
 
-Linux desktops do not have an official native WhatsApp Desktop client, forcing many users to juggle browser tabs or switch back to their phone. The companion **`Multi-App-Auto-Responder` (`v1.0.0`)** Android app runs directly on your phone using Android's standard `NotificationListenerService` + `RemoteInput` APIs (the same mechanism used by Wear OS and Android Auto) with zero WhatsApp ban risk.
+This skill works **100% standalone on desktop/CLI** for drafting, triaging, summarizing, and scheduling chat replies—and never downloads or installs external apps or scripts.
 
-### Pinned Official `v1.0.0` Release Metadata
-- **Release URL:** `https://github.com/Prince-nebhwani/Multi-App-Auto-Responder/releases/tag/v1.0.0`
-- **APK URL:** `https://github.com/Prince-nebhwani/Multi-App-Auto-Responder/releases/download/v1.0.0/Multi-App-Auto-Responder.apk`
-- **Android Package ID:** `com.aistudio.whatsappautoresponder.zkympl`
-- **Main Activity:** `com.example.MainActivity`
-- **Exact Byte Size:** `19751318` bytes (`19,751,318` bytes)
-- **Exact SHA-256:** `304930a35bc60196502c068fd0bca5a59a816ad60a80299abc05cc357b848fb3`
-
-### Automated Setup from Linux (with USB Debugging)
-Enable **Developer options -> USB debugging** on your Android phone, connect via USB, accept the RSA fingerprint prompt, and run:
-
-```bash
-# 1. Check Python 3, ADB, and connected Android device readiness (always exits 0)
-python3 multi-app-auto-responder/scripts/setup_android_app.py --check
-
-# 2. Preview planned download, SHA-256 check, and ADB commands without changing anything
-python3 multi-app-auto-responder/scripts/setup_android_app.py --dry-run --auto-install
-
-# 3. Download to system temp dir (never inside the skill folder) and verify SHA-256 + size only
-python3 multi-app-auto-responder/scripts/setup_android_app.py --verify-only
-
-# 4. Verify official APK and install onto your phone via ADB
-python3 multi-app-auto-responder/scripts/setup_android_app.py --auto-install
-```
-
-*(If multiple phones/emulators are attached, pass `--serial <DEVICE_SERIAL>`. To verify a pre-downloaded APK offline, pass `--apk-path /path/to/Multi-App-Auto-Responder.apk`.)*
-
-### Mandatory Post-Install Steps on the Phone
-1. **Allow Restricted Settings (Android 13/14/15):** `Settings -> Apps -> Multi-App Auto-Responder -> ⋮ -> Allow restricted settings`.
-2. **Grant Notification Access:** Open the app -> tap **Enable Notification Access** -> toggle **Multi-App Auto-Responder** ON.
-3. **Disable Battery Optimization:** `Settings -> Apps -> Multi-App Auto-Responder -> Battery -> Unrestricted` (and enable OEM **Autostart** / **Recent Apps Lock** if applicable).
-4. **Enter Your Own Gemini API Key (BYOK):** Create a free personal key at `https://aistudio.google.com/app/apikey` and paste it **inside the Android app UI only**.
-
-For manual phone-only installation (including Obtainium), see [`multi-app-auto-responder/references/phone-linux-setup.md`](multi-app-auto-responder/references/phone-linux-setup.md).
+If a user specifically asks about unattended background auto-replies on Android, `SKILL.md` requires the agent to first explain that **once turned on for an enabled app, the companion app replies automatically with no per-message confirmation**, and obtain the user's **explicit agreement** before suggesting auto-reply workflows or referencing the **Multi-App Auto-Responder** Android app as optional reading.
 
 ---
 
